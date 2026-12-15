@@ -4,6 +4,8 @@ pre-commit:
     public-docs:
       glob: "**/*.md"
       run: node scripts/check-public-docs.js
+    no-dashes:
+      run: bash scripts/check-no-dashes.sh
     gitleaks:
       run: gitleaks git --staged --redact
 

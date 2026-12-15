@@ -1,0 +1,12 @@
+{
+  "schema": "vendor/v1",
+  "source": "moabualruz/rice-agent",
+  "ref": "v0.5.1-11-g5218234",
+  "files": [
+    {
+      "path": "scripts/check-no-dashes.sh",
+      "tool": "check-no-dashes",
+      "sha256": "b627c0b1bf6d6e8153e405fa7f9e9e12d1ceca858d494a7e731deb4d5972d2f4"
+    }
+  ]
+}
