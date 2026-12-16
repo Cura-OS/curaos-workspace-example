@@ -312,9 +312,11 @@ echo "vendored drop-in as scripts/check-no-dashes.sh"
 V="$(new_repo vendored)"
 mkdir -p "$V/scripts"
 cp "$TOOL" "$V/scripts/check-no-dashes.sh"
-cp "$HERE/test.sh" "$V/scripts/check-no-dashes.test.sh"
+cp "$HERE/${BASH_SOURCE[0]##*/}" "$V/scripts/check-no-dashes.test.sh" || exit 1
 chmod +x "$V/scripts/check-no-dashes.sh"
 commit_all "$V" vendor
+in_dir "$V" test -s scripts/check-no-dashes.test.sh
+expect "vendored test fixture includes this suite" 0
 in_dir "$V" scripts/check-no-dashes.sh --help
 expect "executed directly, usage names the vendored file" 0 "start:Usage: check-no-dashes.sh "
 in_dir "$V" "$SH" scripts/check-no-dashes.sh --tree
