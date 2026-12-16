@@ -60,8 +60,8 @@ OLD_TIP="$(git -C "$SUB" rev-parse HEAD)"
 
 # 1) gitlink pinned at origin default tip passes
 out="$(run "$PARENT")"
-if printf '%s' "$out" | grep -q 'EXIT=0' \
-  && printf '%s' "$out" | grep -q 'OK (1 gitlink pin(s) verified)'; then
+if grep -q 'EXIT=0' <<<"$out" \
+  && grep -q 'OK (1 gitlink pin(s) verified)' <<<"$out"; then
   ok "pin at origin default tip exits 0"
 else
   nok "pin at origin tip" "$out"
@@ -73,8 +73,8 @@ git -C "$SUB" add local.txt
 git -C "$SUB" commit -qm "feat: local-only commit"
 git -C "$PARENT" add sub
 out="$(run "$PARENT")"
-if printf '%s' "$out" | grep -q 'EXIT=1' \
-  && printf '%s' "$out" | grep -q 'not an ancestor of origin/main'; then
+if grep -q 'EXIT=1' <<<"$out" \
+  && grep -q 'not an ancestor of origin/main' <<<"$out"; then
   ok "local-only pin exits 1 (not an ancestor of origin default)"
 else
   nok "local-only pin rejected" "$out"
@@ -97,8 +97,8 @@ git -C "$PARENT" add sub
 # simulate the stale-fetch state: rewind the tracking ref only
 git -C "$SUB" update-ref refs/remotes/origin/main "$OLD_TIP"
 out="$(run "$PARENT")"
-if printf '%s' "$out" | grep -q 'EXIT=0' \
-  && printf '%s' "$out" | grep -q 'OK (1 gitlink pin(s) verified)'; then
+if grep -q 'EXIT=0' <<<"$out" \
+  && grep -q 'OK (1 gitlink pin(s) verified)' <<<"$out"; then
   ok "valid pin with stale tracking ref recovers via fetch retry"
 else
   nok "stale tracking ref recovery" "$out"
@@ -107,8 +107,8 @@ fi
 # 4) uninitialized gitlink (no submodule worktree) fails closed
 git -C "$PARENT" update-index --add --cacheinfo "160000,$OLD_TIP,ghost"
 out="$(run "$PARENT")"
-if printf '%s' "$out" | grep -q 'EXIT=1' \
-  && printf '%s' "$out" | grep -q 'ghost.*not initialized'; then
+if grep -q 'EXIT=1' <<<"$out" \
+  && grep -q 'ghost.*not initialized' <<<"$out"; then
   ok "uninitialized gitlink fails closed"
 else
   nok "uninitialized gitlink" "$out"
@@ -123,8 +123,8 @@ printf 'x\n' > "$PLAIN/x.txt"
 git -C "$PLAIN" add x.txt
 git -C "$PLAIN" commit -qm "feat: plain repo"
 out="$(run "$PLAIN")"
-if printf '%s' "$out" | grep -q 'EXIT=0' \
-  && printf '%s' "$out" | grep -q 'OK (no gitlinks in index)'; then
+if grep -q 'EXIT=0' <<<"$out" \
+  && grep -q 'OK (no gitlinks in index)' <<<"$out"; then
   ok "repo without gitlinks exits 0"
 else
   nok "no gitlinks" "$out"

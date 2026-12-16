@@ -44,7 +44,7 @@ git -C "$repo" add README.md scripts/check-public-docs.js
 mkdir -p "$repo/node_modules/pkg"
 printf '# vendored %s dash\n\n[broken](./does-not-exist.md)\n' "$EM" > "$repo/node_modules/pkg/README.md"
 out="$(run "$repo")"
-if printf '%s' "$out" | grep -q 'EXIT=0'; then
+if grep -q 'EXIT=0' <<<"$out"; then
   ok "vendored markdown under node_modules is ignored"
 else
   nok "vendored markdown ignored" "$out"
@@ -54,7 +54,7 @@ fi
 printf 'a line with %s inside\n' "$EM" > "$repo/doc.md"
 git -C "$repo" add doc.md
 out="$(run "$repo")"
-if printf '%s' "$out" | grep -q 'EXIT=1' && printf '%s' "$out" | grep -q 'doc.md: banned dash'; then
+if grep -q 'EXIT=1' <<<"$out" && grep -q 'doc.md: banned dash' <<<"$out"; then
   ok "tracked banned dash exits 1"
 else
   nok "tracked banned dash" "$out"
@@ -66,7 +66,7 @@ rm "$repo/doc.md"
 printf '[gone](./nowhere.md)\n' > "$repo/link.md"
 git -C "$repo" add link.md
 out="$(run "$repo")"
-if printf '%s' "$out" | grep -q 'EXIT=1' && printf '%s' "$out" | grep -q 'link.md: missing link'; then
+if grep -q 'EXIT=1' <<<"$out" && grep -q 'link.md: missing link' <<<"$out"; then
   ok "tracked broken local link exits 1"
 else
   nok "tracked broken link" "$out"
@@ -82,7 +82,7 @@ printf 'a line with %s inside\n' "$EM" > "$nogit/doc.md"
 out="$(run "$nogit")"
 # The diagnostic must say WHICH failure it is: "git could not answer" and "this repo has no
 # docs" are different operator problems, and a shared message lets one guard mask the other.
-if printf '%s' "$out" | grep -q 'EXIT=1' && printf '%s' "$out" | grep -q 'cannot list tracked markdown'; then
+if grep -q 'EXIT=1' <<<"$out" && grep -q 'cannot list tracked markdown' <<<"$out"; then
   ok "outside a git repo the gate fails closed and names git as the cause"
 else
   nok "no-git fail closed" "$out"
@@ -93,7 +93,7 @@ empty="$(newrepo empty)"
 printf 'x\n' > "$empty/notes.txt"
 git -C "$empty" add notes.txt
 out="$(run "$empty")"
-if printf '%s' "$out" | grep -q 'EXIT=1' && printf '%s' "$out" | grep -q 'no tracked markdown found'; then
+if grep -q 'EXIT=1' <<<"$out" && grep -q 'no tracked markdown found' <<<"$out"; then
   ok "zero tracked markdown fails closed and names the empty scan"
 else
   nok "empty scan fails closed" "$out"

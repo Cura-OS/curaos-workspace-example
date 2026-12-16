@@ -85,7 +85,7 @@ run_write() {
 # 1) --write populates both regions from frontmatter
 fixture
 out="$(run_write)"
-if printf '%s' "$out" | grep -q 'EXIT=0' \
+if grep -q 'EXIT=0' <<<"$out" \
   && grep -q '| \[curaos_alpha_rule.md\](curaos_alpha_rule.md) | Alpha rule description - canonical topic text for the index |' "$TMP/root/ai/rules/README.md" \
   && grep -q '| Beta (second fixture rule) | \[curaos_beta_rule.md\](ai/rules/curaos_beta_rule.md) |' "$TMP/root/AGENTS.md"; then
   ok "--write generates README Topic row + AGENTS title row from frontmatter"
@@ -95,7 +95,7 @@ fi
 
 # 2) check passes right after a write
 out="$(run_check)"
-if printf '%s' "$out" | grep -q 'EXIT=0' && printf '%s' "$out" | grep -q '2 rules + 0 path-scoped views in sync'; then
+if grep -q 'EXIT=0' <<<"$out" && grep -q '2 rules + 0 path-scoped views in sync' <<<"$out"; then
   ok "check passes when index matches frontmatter"
 else
   nok "clean check passes" "$out"
@@ -105,7 +105,7 @@ fi
 #    makes the drift check exit nonzero
 sedi 's/canonical topic text for the index/STALE hand-edited topic/' "$TMP/root/ai/rules/README.md"
 out="$(run_check)"
-if printf '%s' "$out" | grep -q 'EXIT=1' && printf '%s' "$out" | grep -q 'drifted from rule frontmatter'; then
+if grep -q 'EXIT=1' <<<"$out" && grep -q 'drifted from rule frontmatter' <<<"$out"; then
   ok "README row drift exits nonzero"
 else
   nok "README row drift detected" "$out"
@@ -115,7 +115,7 @@ fi
 fixture; run_write > /dev/null
 sedi 's/Beta (second fixture rule)/Beta (stale title)/' "$TMP/root/AGENTS.md"
 out="$(run_check)"
-if printf '%s' "$out" | grep -q 'EXIT=1' && printf '%s' "$out" | grep -q 'AGENTS.md: rule index drifted'; then
+if grep -q 'EXIT=1' <<<"$out" && grep -q 'AGENTS.md: rule index drifted' <<<"$out"; then
   ok "AGENTS row drift exits nonzero"
 else
   nok "AGENTS row drift detected" "$out"
@@ -133,7 +133,7 @@ description: Gamma rule description
 # Gamma rule body
 MD
 out="$(run_check)"
-if printf '%s' "$out" | grep -q 'EXIT=1'; then
+if grep -q 'EXIT=1' <<<"$out"; then
   ok "unindexed new rule exits nonzero"
 else
   nok "unindexed new rule detected" "$out"
@@ -143,7 +143,7 @@ fi
 fixture; run_write > /dev/null
 printf '# bare rule, no frontmatter\n' > "$TMP/root/ai/rules/curaos_alpha_rule.md"
 out="$(run_check)"
-if printf '%s' "$out" | grep -q 'EXIT=1' && printf '%s' "$out" | grep -q 'no YAML frontmatter'; then
+if grep -q 'EXIT=1' <<<"$out" && grep -q 'no YAML frontmatter' <<<"$out"; then
   ok "missing frontmatter exits nonzero"
 else
   nok "missing frontmatter detected" "$out"
@@ -153,7 +153,7 @@ fi
 fixture; run_write > /dev/null
 sedi '/^description:/d' "$TMP/root/ai/rules/curaos_beta_rule.md"
 out="$(run_check)"
-if printf '%s' "$out" | grep -q 'EXIT=1' && printf '%s' "$out" | grep -q 'frontmatter missing description'; then
+if grep -q 'EXIT=1' <<<"$out" && grep -q 'frontmatter missing description' <<<"$out"; then
   ok "missing description exits nonzero"
 else
   nok "missing description detected" "$out"
@@ -163,7 +163,7 @@ fi
 fixture; run_write > /dev/null
 sedi 's/^name: curaos-alpha-rule$/name: curaos-wrong-rule/' "$TMP/root/ai/rules/curaos_alpha_rule.md"
 out="$(run_check)"
-if printf '%s' "$out" | grep -q 'EXIT=1' && printf '%s' "$out" | grep -q '!= filename slug'; then
+if grep -q 'EXIT=1' <<<"$out" && grep -q '!= filename slug' <<<"$out"; then
   ok "name/filename mismatch exits nonzero"
 else
   nok "name/filename mismatch detected" "$out"
@@ -173,7 +173,7 @@ fi
 fixture; run_write > /dev/null
 printf -- '---\nname: curaos-alpha-rule\ntitle: Alpha (first fixture rule)\ndescription: Alpha %s dashed description\n---\n\n# Alpha rule body\n' "$EM" > "$TMP/root/ai/rules/curaos_alpha_rule.md"
 out="$(run_check)"
-if printf '%s' "$out" | grep -q 'EXIT=1' && printf '%s' "$out" | grep -q 'em/en dash'; then
+if grep -q 'EXIT=1' <<<"$out" && grep -q 'em/en dash' <<<"$out"; then
   ok "em dash in description exits nonzero"
 else
   nok "em dash detected" "$out"
@@ -183,7 +183,7 @@ fi
 fixture; run_write > /dev/null
 printf '# Fixture rules without markers\n' > "$TMP/root/ai/rules/README.md"
 out="$(run_check)"
-if printf '%s' "$out" | grep -q 'EXIT=1' && printf '%s' "$out" | grep -q 'markers missing'; then
+if grep -q 'EXIT=1' <<<"$out" && grep -q 'markers missing' <<<"$out"; then
   ok "missing markers exit nonzero"
 else
   nok "missing markers detected" "$out"
@@ -193,7 +193,7 @@ fi
 fixture
 sedi 's/^description: Alpha rule description - canonical topic text for the index$/description: Alpha rule description with a | pipe inside/' "$TMP/root/ai/rules/curaos_alpha_rule.md"
 out="$(run_write)"
-if printf '%s' "$out" | grep -q 'EXIT=0' \
+if grep -q 'EXIT=0' <<<"$out" \
   && grep -qF 'with a \| pipe inside |' "$TMP/root/ai/rules/README.md"; then
   ok "pipe in description is escaped in the generated cell"
 else
@@ -240,7 +240,7 @@ MD
 #     paths frontmatter + binding core only; rationale below the fold stays out
 paths_fixture
 out="$(run_write)"
-if printf '%s' "$out" | grep -q 'EXIT=0' \
+if grep -q 'EXIT=0' <<<"$out" \
   && grep -q '^  - "curaos/backend/\*\*/schema.ts"$' "$VIEW" \
   && grep -q 'Binding line: always use the alpha pattern.' "$VIEW" \
   && grep -q 'source: ai/rules/curaos_alpha_rule.md' "$VIEW" \
@@ -250,7 +250,7 @@ else
   nok "paths view generation" "$out"
 fi
 out="$(run_check)"
-if printf '%s' "$out" | grep -q 'EXIT=0' && printf '%s' "$out" | grep -q '2 rules + 1 path-scoped views in sync'; then
+if grep -q 'EXIT=0' <<<"$out" && grep -q '2 rules + 1 path-scoped views in sync' <<<"$out"; then
   ok "check passes when view matches binding core"
 else
   nok "clean check passes with a view" "$out"
@@ -259,7 +259,7 @@ fi
 # 14) hand-edited view is drift (canonical text lives in ai/rules/ only)
 sedi 's/always use the alpha pattern/HAND EDITED VIEW/' "$VIEW"
 out="$(run_check)"
-if printf '%s' "$out" | grep -q 'EXIT=1' && printf '%s' "$out" | grep -q 'rule view drifted'; then
+if grep -q 'EXIT=1' <<<"$out" && grep -q 'rule view drifted' <<<"$out"; then
   ok "hand-edited view exits nonzero"
 else
   nok "view drift detected" "$out"
@@ -269,7 +269,7 @@ fi
 paths_fixture
 sedi '/fold: rationale, non-binding/d' "$TMP/root/ai/rules/curaos_alpha_rule.md"
 out="$(run_check)"
-if printf '%s' "$out" | grep -q 'EXIT=1' && printf '%s' "$out" | grep -q 'no fold marker'; then
+if grep -q 'EXIT=1' <<<"$out" && grep -q 'no fold marker' <<<"$out"; then
   ok "paths rule without fold marker exits nonzero"
 else
   nok "missing fold detected" "$out"
@@ -289,14 +289,14 @@ description: Alpha rule description - canonical topic text for the index
 MD
 printf -- '---\npaths:\n  - "x/**"\n---\nhand-written rule, no banner\n' > "$TMP/root/.claude/rules/handmade.mdc"
 out="$(run_check)"
-if printf '%s' "$out" | grep -q 'EXIT=1' && printf '%s' "$out" | grep -q 'orphan generated rule view' \
-  && ! printf '%s' "$out" | grep -q 'handmade.mdc'; then
+if grep -q 'EXIT=1' <<<"$out" && grep -q 'orphan generated rule view' <<<"$out" \
+  && ! grep -q 'handmade.mdc' <<<"$out"; then
   ok "orphan generated view exits nonzero; hand-written .mdc ignored"
 else
   nok "orphan view detected" "$out"
 fi
 out="$(run_write)"
-if printf '%s' "$out" | grep -q 'EXIT=0' && [ ! -f "$VIEW" ] && [ -f "$TMP/root/.claude/rules/handmade.mdc" ]; then
+if grep -q 'EXIT=0' <<<"$out" && [ ! -f "$VIEW" ] && [ -f "$TMP/root/.claude/rules/handmade.mdc" ]; then
   ok "--write removes the orphan view and keeps the hand-written .mdc"
 else
   nok "orphan removal" "$out"
@@ -311,8 +311,8 @@ fixture
 } > "$TMP/root/ai/rules/curaos_alpha_rule.md"
 run_write > /dev/null
 out="$(run_check)"
-if printf '%s' "$out" | grep -q 'EXIT=0' \
-  && printf '%s' "$out" | grep -q 'rule-index WARN: ai/rules/curaos_alpha_rule.md: binding core 65 lines exceeds budget 60'; then
+if grep -q 'EXIT=0' <<<"$out" \
+  && grep -q 'rule-index WARN: ai/rules/curaos_alpha_rule.md: binding core 65 lines exceeds budget 60' <<<"$out"; then
   ok "binding core over budget warns, exit stays 0"
 else
   nok "size budget warn" "$out"
@@ -324,7 +324,7 @@ fi
   for i in $(seq 1 100); do printf 'rationale line %s\n' "$i"; done
 } > "$TMP/root/ai/rules/curaos_alpha_rule.md"
 out="$(run_check)"
-if printf '%s' "$out" | grep -q 'EXIT=0' && ! printf '%s' "$out" | grep -q 'rule-index WARN'; then
+if grep -q 'EXIT=0' <<<"$out" && ! grep -q 'rule-index WARN' <<<"$out"; then
   ok "below-fold rationale is excluded from the budget"
 else
   nok "fold excludes rationale from budget" "$out"
@@ -335,7 +335,7 @@ fi
 paths_fixture
 sedi "s/always use the alpha pattern/always ${EM} use the alpha pattern/" "$TMP/root/ai/rules/curaos_alpha_rule.md"
 out="$(run_check)"
-if printf '%s' "$out" | grep -q 'EXIT=1' && printf '%s' "$out" | grep -q 'binding core contains an em/en dash'; then
+if grep -q 'EXIT=1' <<<"$out" && grep -q 'binding core contains an em/en dash' <<<"$out"; then
   ok "em dash in paths-rule binding core exits nonzero"
 else
   nok "em dash in binding core detected" "$out"

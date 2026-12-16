@@ -23,7 +23,7 @@ fi
 
 TYPES='feat|fix|docs|refactor|test|chore|perf|build|ci'
 # Git porcelain subjects (merge/revert/autosquash) pass through untouched.
-if ! printf '%s' "$SUBJECT" | grep -qE "^((${TYPES})(\([^)]+\))?!?: .+|Merge |Revert |fixup! |squash! )"; then
+if ! grep -qE "^((${TYPES})(\([^)]+\))?!?: .+|Merge |Revert |fixup! |squash! )" <<<"$SUBJECT"; then
   echo "commit-msg: subject is not Conventional Commits (type(scope): imperative summary):" >&2
   echo "  $SUBJECT" >&2
   echo "  allowed types: feat fix docs refactor test chore perf build ci" >&2
