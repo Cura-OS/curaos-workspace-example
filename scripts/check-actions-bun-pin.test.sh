@@ -39,7 +39,7 @@ run() {
 fixture "$TMP/pinned" '        with:
           bun-version: 1.3.14'
 out="$(run "$TMP/pinned")"
-if printf '%s' "$out" | grep -q 'EXIT=0'; then
+if grep -q 'EXIT=0' <<<"$out"; then
   ok "a setup-bun step carrying an exact bun-version passes"
 else
   nok "pinned fixture passes" "$out"
@@ -49,7 +49,7 @@ fi
 #    bun-version input silently installs whatever bun is newest on the day the run happens.
 fixture "$TMP/unpinned" ''
 out="$(run "$TMP/unpinned")"
-if ! printf '%s' "$out" | grep -q 'EXIT=0'; then
+if ! grep -q 'EXIT=0' <<<"$out"; then
   ok "a setup-bun step with no bun-version input fails closed"
 else
   nok "unpinned fixture fails" "$out"
@@ -60,7 +60,7 @@ for floating in latest canary '1.x' '^1.3.14' '~1.3.14' '""'; do
   fixture "$TMP/float" "        with:
           bun-version: $floating"
   out="$(run "$TMP/float")"
-  if ! printf '%s' "$out" | grep -q 'EXIT=0'; then
+  if ! grep -q 'EXIT=0' <<<"$out"; then
     ok "floating bun-version '$floating' fails closed"
   else
     nok "floating '$floating' rejected" "$out"
@@ -71,7 +71,7 @@ done
 fixture "$TMP/quoted" '        with:
           bun-version: "1.3.14"'
 out="$(run "$TMP/quoted")"
-if printf '%s' "$out" | grep -q 'EXIT=0'; then
+if grep -q 'EXIT=0' <<<"$out"; then
   ok "a quoted exact bun-version passes"
 else
   nok "quoted pin passes" "$out"
@@ -83,7 +83,7 @@ fixture "$TMP/wrongstep" '      - name: unrelated
         with:
           bun-version: 1.3.14'
 out="$(run "$TMP/wrongstep")"
-if ! printf '%s' "$out" | grep -q 'EXIT=0'; then
+if ! grep -q 'EXIT=0' <<<"$out"; then
   ok "a bun-version on a different step does not satisfy the setup-bun step"
 else
   nok "per-step scoping" "$out"
@@ -92,7 +92,7 @@ fi
 # 6) Fail closed on an unreadable target: a missing workflow directory must never be
 #    reported as "nothing to check, all good".
 out="$(run "$TMP/does-not-exist")"
-if ! printf '%s' "$out" | grep -q 'EXIT=0'; then
+if ! grep -q 'EXIT=0' <<<"$out"; then
   ok "a missing workflow directory fails closed"
 else
   nok "missing dir fails closed" "$out"
@@ -102,7 +102,7 @@ fi
 mkdir -p "$TMP/nobun"
 printf 'name: CI\non:\n  pull_request: {}\njobs:\n  ci:\n    runs-on: self-hosted\n    steps:\n      - run: echo hi\n' > "$TMP/nobun/x.yml"
 out="$(run "$TMP/nobun")"
-if printf '%s' "$out" | grep -q 'EXIT=0'; then
+if grep -q 'EXIT=0' <<<"$out"; then
   ok "a workflow tree with no setup-bun step passes"
 else
   nok "no setup-bun passes" "$out"
@@ -111,7 +111,7 @@ fi
 # 8) The gate is only worth anything if it is pointed at this repo's REAL workflows, so
 #    run it exactly as `just pins` does, with no argument.
 out="$( (cd "$ROOT" && bash "$SCRIPT" 2>&1); printf 'EXIT=%s\n' "$?" )"
-if printf '%s' "$out" | grep -q 'EXIT=0'; then
+if grep -q 'EXIT=0' <<<"$out"; then
   ok "this repository's own .github/workflows passes the gate"
 else
   nok "real workflows pass" "$out"
@@ -132,7 +132,7 @@ for q in '"' "'"; do
     printf '      - name: Run the declared workspace gate\n        run: just ci\n'
   } > "$d/docs.yml"
   out="$(run "$d")"
-  if printf '%s' "$out" | grep -q 'EXIT=1' && printf '%s' "$out" | grep -q 'declares no bun-version'; then
+  if grep -q 'EXIT=1' <<<"$out" && grep -q 'declares no bun-version' <<<"$out"; then
     ok "a ${q}-quoted uses: with no bun-version is caught, not skipped"
   else
     nok "quoted uses: is caught" "$out"
@@ -148,7 +148,7 @@ fixture "$TMP/blockscalar" '        with:
             - https://example.invalid
           bun-version: 1.3.14'
 out="$(run "$TMP/blockscalar")"
-if printf '%s' "$out" | grep -q 'EXIT=0'; then
+if grep -q 'EXIT=0' <<<"$out"; then
   ok "a block scalar carrying list items does not split the step record"
 else
   nok "block scalar does not split the record" "$out"
@@ -165,7 +165,7 @@ mkdir -p "$d"
   printf '        with:\n          bun-version: 1.3.14\n'
 } > "$d/docs.yml"
 out="$(run "$d")"
-if printf '%s' "$out" | grep -q 'EXIT=1'; then
+if grep -q 'EXIT=1' <<<"$out"; then
   ok "a pin on the NEXT step still does not count for an unpinned setup-bun step"
 else
   nok "neighbour pin does not leak" "$out"

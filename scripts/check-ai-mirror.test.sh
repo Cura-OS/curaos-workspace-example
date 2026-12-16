@@ -50,8 +50,8 @@ run() {
 WS1="$TMP/ws1"
 build_base "$WS1"
 out="$(run "$WS1")"
-if printf '%s' "$out" | grep -q 'EXIT=0' \
-  && ! printf '%s' "$out" | grep -q 'DRIFT:'; then
+if grep -q 'EXIT=0' <<<"$out" \
+  && ! grep -q 'DRIFT:' <<<"$out"; then
   ok "aligned fixture passes (ignores + module/submodule leaves)"
 else
   nok "aligned fixture" "$out"
@@ -63,8 +63,8 @@ WS2="$TMP/ws2"
 build_base "$WS2"
 mkdir -p "$WS2/curaos/tools/codegen"
 out="$(run "$WS2")"
-if printf '%s' "$out" | grep -q 'DRIFT: tools exists in curaos/ but not in ai/curaos/' \
-  && printf '%s' "$out" | grep -q 'EXIT=1'; then
+if grep -q 'DRIFT: tools exists in curaos/ but not in ai/curaos/' <<<"$out" \
+  && grep -q 'EXIT=1' <<<"$out"; then
   ok "seeded curaos/tools/ drift exits nonzero"
 else
   nok "seeded tools drift" "$out"
@@ -76,8 +76,8 @@ build_base "$WS3"
 mkdir -p "$WS3/curaos/tools/codegen" "$WS3/curaos/tools/generators"
 mkdir -p "$WS3/ai/curaos/tools/codegen"
 out="$(run "$WS3")"
-if printf '%s' "$out" | grep -q 'DRIFT: tools/generators in curaos/ but missing in ai/curaos/' \
-  && printf '%s' "$out" | grep -q 'EXIT=1'; then
+if grep -q 'DRIFT: tools/generators in curaos/ but missing in ai/curaos/' <<<"$out" \
+  && grep -q 'EXIT=1' <<<"$out"; then
   ok "child drift in derived dir (tools/generators) exits nonzero"
 else
   nok "child drift in derived dir" "$out"
@@ -88,8 +88,8 @@ WS4="$TMP/ws4"
 build_base "$WS4"
 mkdir -p "$WS4/ai/curaos/phantom-dir"
 out="$(run "$WS4")"
-if printf '%s' "$out" | grep -q 'DRIFT: phantom-dir exists in ai/curaos/ but not in curaos/' \
-  && printf '%s' "$out" | grep -q 'EXIT=1'; then
+if grep -q 'DRIFT: phantom-dir exists in ai/curaos/ but not in curaos/' <<<"$out" \
+  && grep -q 'EXIT=1' <<<"$out"; then
   ok "ai-only phantom top-level dir exits nonzero"
 else
   nok "phantom ai-only dir" "$out"
@@ -97,8 +97,8 @@ fi
 
 # 5) missing tree fails closed
 out="$(run "$TMP/nonexistent")"
-if printf '%s' "$out" | grep -q 'ERROR: missing workspace root' \
-  && printf '%s' "$out" | grep -q 'EXIT=2'; then
+if grep -q 'ERROR: missing workspace root' <<<"$out" \
+  && grep -q 'EXIT=2' <<<"$out"; then
   ok "missing workspace root fails closed and names the root (exit 2)"
 else
   nok "missing workspace" "$out"
@@ -113,8 +113,8 @@ mkdir -p "$WS6/curaos/ai/curaos/frontend/apps/foo-app"
 : > "$WS6/curaos/ai/curaos/frontend/apps/foo-app/CONTEXT.md"
 : > "$WS6/curaos/ai/curaos/frontend/apps/foo-app/Requirements.md"
 out="$(run "$WS6")"
-if printf '%s' "$out" | grep -q 'POLLUTION: curaos/ai/ agent-doc tree' \
-  && printf '%s' "$out" | grep -q 'EXIT=1'; then
+if grep -q 'POLLUTION: curaos/ai/ agent-doc tree' <<<"$out" \
+  && grep -q 'EXIT=1' <<<"$out"; then
   ok "planted code-repo ai/curaos trio trips guard (exit 1)"
 else
   nok "code-repo ai-doc trio" "$out"
@@ -125,9 +125,9 @@ WS7="$TMP/ws7"
 build_base "$WS7"
 : > "$WS7/curaos/ops/dev/AGENTS.md"
 out="$(run "$WS7")"
-if printf '%s' "$out" | grep -q 'POLLUTION: stray agent-doc' \
-  && printf '%s' "$out" | grep -q 'ops/dev/AGENTS.md' \
-  && printf '%s' "$out" | grep -q 'EXIT=1'; then
+if grep -q 'POLLUTION: stray agent-doc' <<<"$out" \
+  && grep -q 'ops/dev/AGENTS.md' <<<"$out" \
+  && grep -q 'EXIT=1' <<<"$out"; then
   ok "stray agent-doc under a code path trips guard (exit 1)"
 else
   nok "stray trio under code path" "$out"
@@ -139,8 +139,8 @@ WS8="$TMP/ws8"
 build_base "$WS8"
 : > "$WS8/curaos/backend/services/svc-a/AGENTS.md"
 out="$(run "$WS8")"
-if printf '%s' "$out" | grep -q 'EXIT=0' \
-  && ! printf '%s' "$out" | grep -q 'POLLUTION:'; then
+if grep -q 'EXIT=0' <<<"$out" \
+  && ! grep -q 'POLLUTION:' <<<"$out"; then
   ok "submodule-internal doc not flagged; clean tree passes (exit 0)"
 else
   nok "submodule doc false positive" "$out"
@@ -154,8 +154,8 @@ mkdir -p "$WS9/curaos/ai/curaos/backend/packages/foo-pkg"
 : > "$WS9/curaos/ai/curaos/backend/packages/foo-pkg/CONTEXT.md"
 : > "$WS9/curaos/ai/curaos/backend/packages/foo-pkg/Requirements.md"
 out="$(run "$WS9")"
-if printf '%s' "$out" | grep -q 'POLLUTION: curaos/ai/ agent-doc tree' \
-  && printf '%s' "$out" | grep -q 'EXIT=1'; then
+if grep -q 'POLLUTION: curaos/ai/ agent-doc tree' <<<"$out" \
+  && grep -q 'EXIT=1' <<<"$out"; then
   ok "planted code-repo ai/curaos/backend trio trips guard (exit 1)"
 else
   nok "code-repo backend trio" "$out"
@@ -168,8 +168,8 @@ build_base "$WS10"
 mkdir -p "$WS10/curaos/ai/curaos/docs"
 : > "$WS10/curaos/ai/curaos/docs/DOC-GRAPH.md"
 out="$(run "$WS10")"
-if printf '%s' "$out" | grep -q 'EXIT=0' \
-  && ! printf '%s' "$out" | grep -q 'POLLUTION:'; then
+if grep -q 'EXIT=0' <<<"$out" \
+  && ! grep -q 'POLLUTION:' <<<"$out"; then
   ok "code-repo ai/curaos/docs (doc-graph-append) allowed (exit 0)"
 else
   nok "docs allowed exception" "$out"
@@ -184,8 +184,8 @@ mkdir -p "$WS11/curaos/.scratch/worktrees/lane"
 : > "$WS11/curaos/.claude/worktrees/lane/AGENTS.md"
 : > "$WS11/curaos/.scratch/worktrees/lane/CONTEXT.md"
 out="$(run "$WS11")"
-if printf '%s' "$out" | grep -q 'EXIT=0' \
-  && ! printf '%s' "$out" | grep -q 'POLLUTION:'; then
+if grep -q 'EXIT=0' <<<"$out" \
+  && ! grep -q 'POLLUTION:' <<<"$out"; then
   ok "harness worktree agent docs are ignored (exit 0)"
 else
   nok "harness worktree docs false positive" "$out"
@@ -198,8 +198,8 @@ build_base "$WS12"
 mkdir -p "$WS12/curaos/tools/codegen/__tests__"
 mkdir -p "$WS12/ai/curaos/tools/codegen/__tests__"
 out="$(run "$WS12")"
-if printf '%s' "$out" | grep -q 'EXIT=0' \
-  && ! printf '%s' "$out" | grep -q 'snake_case'; then
+if grep -q 'EXIT=0' <<<"$out" \
+  && ! grep -q 'snake_case' <<<"$out"; then
   ok "tracked __tests__ convention is mirrorable (exit 0)"
 else
   nok "tracked __tests__ mirror exception" "$out"
@@ -214,8 +214,8 @@ mkdir -p "$WS13/curaos/curaos/.worktrees/lane"
 printf 'gitdir: /tmp/local-holder\n' > "$WS13/curaos/curaos/.worktrees/lane/.git"
 : > "$WS13/curaos/curaos/.worktrees/lane/AGENTS.md"
 out="$(run "$WS13")"
-if printf '%s' "$out" | grep -q 'EXIT=0' \
-  && ! printf '%s' "$out" | grep -q 'curaos exists in curaos/'; then
+if grep -q 'EXIT=0' <<<"$out" \
+  && ! grep -q 'curaos exists in curaos/' <<<"$out"; then
   ok "untracked nested curaos worktree holder is ignored (exit 0)"
 else
   nok "nested curaos worktree holder false positive" "$out"
@@ -226,8 +226,8 @@ WS14="$TMP/ws14"
 build_base "$WS14"
 mkdir -p "$WS14/curaos/curaos/real-module"
 out="$(run "$WS14")"
-if printf '%s' "$out" | grep -q 'DRIFT: curaos exists in curaos/ but not in ai/curaos/' \
-  && printf '%s' "$out" | grep -q 'EXIT=1'; then
+if grep -q 'DRIFT: curaos exists in curaos/ but not in ai/curaos/' <<<"$out" \
+  && grep -q 'EXIT=1' <<<"$out"; then
   ok "ordinary nested curaos directory remains a mirror drift"
 else
   nok "ordinary nested curaos directory must not be ignored" "$out"
@@ -242,8 +242,8 @@ mkdir -p "$WS15/curaos/curaos/.worktrees/lane"
 printf 'gitdir: /tmp/local-holder\n' > "$WS15/curaos/curaos/.worktrees/lane/.git"
 : > "$WS15/curaos/curaos/README.md"
 out="$(run "$WS15")"
-if printf '%s' "$out" | grep -q 'DRIFT: curaos exists in curaos/ but not in ai/curaos/' \
-  && printf '%s' "$out" | grep -q 'EXIT=1'; then
+if grep -q 'DRIFT: curaos exists in curaos/ but not in ai/curaos/' <<<"$out" \
+  && grep -q 'EXIT=1' <<<"$out"; then
   ok "holder with an additional code file remains a mirror drift"
 else
   nok "holder with additional code must not be ignored" "$out"
@@ -261,8 +261,8 @@ mkdir -p "$WS16/curaos/tools/codegen/test-results/visual"
 : > "$WS16/curaos/tools/codegen/test-results/visual/trace.zip"
 mkdir -p "$WS16/ai/curaos/tools/codegen"
 out="$(run "$WS16")"
-if printf '%s' "$out" | grep -q 'EXIT=0' \
-  && ! printf '%s' "$out" | grep -q 'DRIFT:'; then
+if grep -q 'EXIT=0' <<<"$out" \
+  && ! grep -q 'DRIFT:' <<<"$out"; then
   ok "gitignored build artifact does not false-flag as mirror drift (exit 0)"
 else
   nok "gitignored artifact false-positive" "$out"
@@ -276,8 +276,8 @@ build_base "$WS17"
 git init -q "$WS17/curaos"
 mkdir -p "$WS17/curaos/tools/codegen"
 out="$(run "$WS17")"
-if printf '%s' "$out" | grep -q 'DRIFT: tools exists in curaos/ but not in ai/curaos/' \
-  && printf '%s' "$out" | grep -q 'EXIT=1'; then
+if grep -q 'DRIFT: tools exists in curaos/ but not in ai/curaos/' <<<"$out" \
+  && grep -q 'EXIT=1' <<<"$out"; then
   ok "untracked non-ignored dir remains real drift (exit 1)"
 else
   nok "untracked non-ignored dir must still be caught" "$out"
@@ -290,8 +290,8 @@ build_base "$WS18"
 mkdir -p "$WS18/curaos/tools/codegen/src/__fixtures__"
 mkdir -p "$WS18/ai/curaos/tools/codegen/src/__fixtures__"
 out="$(run "$WS18")"
-if printf '%s' "$out" | grep -q 'EXIT=0' \
-  && ! printf '%s' "$out" | grep -q 'snake_case'; then
+if grep -q 'EXIT=0' <<<"$out" \
+  && ! grep -q 'snake_case' <<<"$out"; then
   ok "tracked codegen src __fixtures__ convention is mirrorable (exit 0)"
 else
   nok "tracked codegen src __fixtures__ mirror exception" "$out"
@@ -308,9 +308,9 @@ build_base "$WS19"
 rm -rf "$WS19/curaos"
 mkdir -p "$WS19/curaos"
 out="$(run "$WS19")"
-if printf '%s' "$out" | grep -q 'EXIT=2' \
-  && ! printf '%s' "$out" | grep -q 'DRIFT:' \
-  && ! printf '%s' "$out" | grep -q 'FAIL: '; then
+if grep -q 'EXIT=2' <<<"$out" \
+  && ! grep -q 'DRIFT:' <<<"$out" \
+  && ! grep -q 'FAIL: ' <<<"$out"; then
   ok "unpopulated curaos/ refuses instead of reporting drift (exit 2)"
 else
   nok "unpopulated curaos/ must refuse, not report drift" "$out"
@@ -322,8 +322,8 @@ build_base "$WS20"
 rm -rf "$WS20/ai/curaos"
 mkdir -p "$WS20/ai/curaos"
 out="$(run "$WS20")"
-if printf '%s' "$out" | grep -q 'EXIT=2' \
-  && ! printf '%s' "$out" | grep -q 'DRIFT:'; then
+if grep -q 'EXIT=2' <<<"$out" \
+  && ! grep -q 'DRIFT:' <<<"$out"; then
   ok "unpopulated ai/curaos/ refuses instead of reporting drift (exit 2)"
 else
   nok "unpopulated ai/curaos/ must refuse, not report drift" "$out"
@@ -340,7 +340,7 @@ REALDIR="$TMP/ws21-real-curaos"
 mv "$WS21/curaos" "$REALDIR"
 ln -s "$REALDIR" "$WS21/curaos"
 out="$(run "$WS21")"
-if ! printf '%s' "$out" | grep -q 'is empty'; then
+if ! grep -q 'is empty' <<<"$out"; then
   ok "a symlinked curaos/ is not misread as empty"
 else
   nok "a symlinked curaos/ must resolve through the symlink" "$out"
@@ -354,14 +354,14 @@ fi
 WS22="$TMP/ws22"
 mkdir -p "$WS22"
 out="$(run "$WS22")"
-if printf '%s' "$out" | grep -q 'EXIT=2'; then
+if grep -q 'EXIT=2' <<<"$out"; then
   ok "both trees missing is fail-closed without the sanitized opt-in (exit 2)"
 else
   nok "both trees missing must stay fail-closed" "$out"
 fi
 out="$(CHECK_AI_MIRROR_WS="$WS22" CURAOS_AI_MIRROR_SANITIZED=1 bash "$SCRIPT" 2>&1; printf 'EXIT=%s\n' "$?")"
-if printf '%s' "$out" | grep -q 'EXIT=0' \
-  && printf '%s' "$out" | grep -q 'sanitized example'; then
+if grep -q 'EXIT=0' <<<"$out" \
+  && grep -q 'sanitized example' <<<"$out"; then
   ok "sanitized opt-in skips cleanly when there is nothing to mirror (exit 0)"
 else
   nok "sanitized opt-in must skip cleanly" "$out"
@@ -372,8 +372,8 @@ fi
 WS23="$TMP/ws23"
 mkdir -p "$WS23/ai/curaos/backend"
 out="$(CHECK_AI_MIRROR_WS="$WS23" CURAOS_AI_MIRROR_SANITIZED=1 bash "$SCRIPT" 2>&1; printf 'EXIT=%s\n' "$?")"
-if printf '%s' "$out" | grep -q 'EXIT=2' \
-  && ! printf '%s' "$out" | grep -q 'sanitized example'; then
+if grep -q 'EXIT=2' <<<"$out" \
+  && ! grep -q 'sanitized example' <<<"$out"; then
   ok "sanitized opt-in still fails closed when only one side is present (exit 2)"
 else
   nok "sanitized opt-in must not excuse a one-sided tree" "$out"
@@ -395,8 +395,8 @@ mkdir -p "$WS24/curaos/tools/test-results/visual"
 : > "$WS24/curaos/tools/test-results/visual/trace.zip"
 mkdir -p "$WS24/ai/curaos/tools/codegen"
 out="$(run "$WS24")"
-if printf '%s' "$out" | grep -q 'EXIT=0' \
-  && ! printf '%s' "$out" | grep -q 'DRIFT:'; then
+if grep -q 'EXIT=0' <<<"$out" \
+  && ! grep -q 'DRIFT:' <<<"$out"; then
   ok "a gitignored artifact beside a compared dir is not mirror drift (exit 0)"
 else
   nok "gitignored artifact beside a compared dir" "$out"
@@ -405,8 +405,8 @@ OUTER="$TMP/ws24-outer"
 mkdir -p "$OUTER"
 git init -q "$OUTER"
 out="$(CHECK_AI_MIRROR_WS="$WS24" GIT_DIR="$OUTER/.git" GIT_WORK_TREE="$OUTER" GIT_INDEX_FILE="$OUTER/.git/index" bash "$SCRIPT" 2>&1; printf 'EXIT=%s\n' "$?")"
-if printf '%s' "$out" | grep -q 'EXIT=0' \
-  && ! printf '%s' "$out" | grep -q 'DRIFT:'; then
+if grep -q 'EXIT=0' <<<"$out" \
+  && ! grep -q 'DRIFT:' <<<"$out"; then
   ok "an exported hook git environment does not produce false mirror drift (exit 0)"
 else
   nok "hook git environment must not leak into the submodule's ignore rules" "$out"
@@ -430,8 +430,8 @@ printf 'gitdir: /elsewhere/.git/worktrees/lane\n' > "$WS25/curaos/backend/servic
 : > "$WS25/curaos/backend/services/svc-a.some-branch/Requirements.md"
 : > "$WS25/curaos/backend/services/svc-a.some-branch/docs/AGENTS.md"
 out="$(run "$WS25")"
-if printf '%s' "$out" | grep -q 'EXIT=0' \
-  && ! printf '%s' "$out" | grep -q 'POLLUTION:'; then
+if grep -q 'EXIT=0' <<<"$out" \
+  && ! grep -q 'POLLUTION:' <<<"$out"; then
   ok "a nested checkout's own agent docs are not code-repo pollution (exit 0)"
 else
   nok "nested checkout docs false positive" "$out"
@@ -446,10 +446,10 @@ printf 'gitdir: /elsewhere/.git/worktrees/lane\n' > "$WS26/curaos/backend/servic
 : > "$WS26/curaos/backend/services/svc-a.some-branch/CONTEXT.md"
 : > "$WS26/curaos/backend/services/CONTEXT.md"
 out="$(run "$WS26")"
-if printf '%s' "$out" | grep -q 'POLLUTION: stray agent-doc' \
-  && printf '%s' "$out" | grep -q 'backend/services/CONTEXT.md' \
-  && ! printf '%s' "$out" | grep -q 'svc-a.some-branch/CONTEXT.md' \
-  && printf '%s' "$out" | grep -q 'EXIT=1'; then
+if grep -q 'POLLUTION: stray agent-doc' <<<"$out" \
+  && grep -q 'backend/services/CONTEXT.md' <<<"$out" \
+  && ! grep -q 'svc-a.some-branch/CONTEXT.md' <<<"$out" \
+  && grep -q 'EXIT=1' <<<"$out"; then
   ok "a real stray beside a nested checkout is still caught (exit 1)"
 else
   nok "stray beside nested checkout" "$out"
@@ -499,10 +499,10 @@ GM
 WS27="$TMP/ws27"
 build_pinned_ws "$WS27" "$TMP/ws27-child"
 out="$(run "$WS27")"
-if printf '%s' "$out" | grep -q 'EXIT=0' \
-  && printf '%s' "$out" | grep -q 'pinned' \
-  && ! printf '%s' "$out" | grep -q 'DRIFT:' \
-  && ! printf '%s' "$out" | grep -q 'cannot run the mirror gate'; then
+if grep -q 'EXIT=0' <<<"$out" \
+  && grep -q 'pinned' <<<"$out" \
+  && ! grep -q 'DRIFT:' <<<"$out" \
+  && ! grep -q 'cannot run the mirror gate' <<<"$out"; then
   ok "unmaterialized curaos/ with a resolvable gitlink passes from the pinned tree"
 else
   nok "pinned gitlink fallback must render a real pass" "$out"
@@ -513,8 +513,8 @@ fi
 WS28="$TMP/ws28"
 build_pinned_ws "$WS28" "$TMP/ws28-child" "tools/codegen"
 out="$(run "$WS28")"
-if printf '%s' "$out" | grep -q 'EXIT=1' \
-  && printf '%s' "$out" | grep -q 'DRIFT: tools exists in curaos/ but not in ai/curaos/'; then
+if grep -q 'EXIT=1' <<<"$out" \
+  && grep -q 'DRIFT: tools exists in curaos/ but not in ai/curaos/' <<<"$out"; then
   ok "pinned gitlink fallback still reports real drift (exit 1)"
 else
   nok "pinned gitlink fallback must not pass vacuously" "$out"
@@ -526,9 +526,9 @@ WS29="$TMP/ws29"
 build_pinned_ws "$WS29" "$TMP/ws29-child"
 rm -rf "$WS29/.git/modules/curaos"
 out="$(run "$WS29")"
-if printf '%s' "$out" | grep -q 'EXIT=2' \
-  && ! printf '%s' "$out" | grep -q 'DRIFT:' \
-  && ! printf '%s' "$out" | grep -q 'OK: '; then
+if grep -q 'EXIT=2' <<<"$out" \
+  && ! grep -q 'DRIFT:' <<<"$out" \
+  && ! grep -q 'OK: ' <<<"$out"; then
   ok "an unresolvable pin still refuses (exit 2), never a pass"
 else
   nok "unresolvable pin must stay fail-closed" "$out"
@@ -548,8 +548,8 @@ git -C "$PKG" -c user.email=t@example.invalid -c user.name=t commit -qm fixture
 LANE="$WS30/curaos/backend/packages/pkg-a.lane"
 git -C "$PKG" worktree add -q -b fixture/lane "$LANE"
 out="$(run "$WS30")"
-if printf '%s' "$out" | grep -q 'EXIT=0' \
-  && ! printf '%s' "$out" | grep -q 'backend/packages/pkg-a.lane'; then
+if grep -q 'EXIT=0' <<<"$out" \
+  && ! grep -q 'backend/packages/pkg-a.lane' <<<"$out"; then
   ok "registered nested linked worktree is outside the code mirror (exit 0)"
 else
   nok "registered nested worktree false-positive" "$out"
@@ -558,8 +558,8 @@ STALE="$WS30/curaos/backend/packages/pkg-a.stale"
 mkdir -p "$STALE"
 cp "$LANE/.git" "$STALE/.git"
 out="$(run "$WS30")"
-if printf '%s' "$out" | grep -q 'EXIT=1' \
-  && printf '%s' "$out" | grep -q 'DRIFT: backend/packages/pkg-a.stale in curaos/ but missing in ai/curaos/'; then
+if grep -q 'EXIT=1' <<<"$out" \
+  && grep -q 'DRIFT: backend/packages/pkg-a.stale in curaos/ but missing in ai/curaos/' <<<"$out"; then
   ok "a copied worktree pointer at the wrong path remains mirror drift"
 else
   nok "stale linked-worktree pointer must not hide mirror drift" "$out"
@@ -573,8 +573,8 @@ git init -q "$WS31/curaos"
 mkdir -p "$WS31/curaos/backend/packages/pkg-a.lane"
 printf 'gitdir: /not/a/registered/worktree\n' > "$WS31/curaos/backend/packages/pkg-a.lane/.git"
 out="$(run "$WS31")"
-if printf '%s' "$out" | grep -q 'EXIT=1' \
-  && printf '%s' "$out" | grep -q 'DRIFT: backend/packages/pkg-a.lane in curaos/ but missing in ai/curaos/'; then
+if grep -q 'EXIT=1' <<<"$out" \
+  && grep -q 'DRIFT: backend/packages/pkg-a.lane in curaos/ but missing in ai/curaos/' <<<"$out"; then
   ok "an unregistered .git marker remains ordinary code-side drift"
 else
   nok "unregistered .git marker must not hide mirror drift" "$out"
@@ -606,8 +606,8 @@ if ! git -C "$MODULE" worktree list --porcelain | grep -Fx "worktree $(cd "$LINK
   exit 1
 fi
 out="$(run "$WS32")"
-if printf '%s' "$out" | grep -q 'EXIT=0' \
-  && ! printf '%s' "$out" | grep -q 'DRIFT:'; then
+if grep -q 'EXIT=0' <<<"$out" \
+  && ! grep -q 'DRIFT:' <<<"$out"; then
   ok "declared linked gitlink is mirrored while a parked checkout is excluded"
 else
   nok "declared linked gitlink must not be filtered out" "$out"
@@ -616,8 +616,8 @@ fi
 # 33) the native index also identifies a gitlink when .gitmodules lacks its entry.
 git -C "$WS32/curaos" config -f .gitmodules --remove-section submodule.pkg-linked || exit 1
 out="$(run "$WS32")"
-if printf '%s' "$out" | grep -q 'EXIT=0' \
-  && ! printf '%s' "$out" | grep -q 'DRIFT:'; then
+if grep -q 'EXIT=0' <<<"$out" \
+  && ! grep -q 'DRIFT:' <<<"$out"; then
   ok "tracked linked gitlink is mirrored without a .gitmodules entry"
 else
   nok "tracked linked gitlink must not be filtered out" "$out"
@@ -629,16 +629,16 @@ git -C "$MODULE" worktree add -q --detach "$UNICODE_LINKED" "$PIN" || exit 1
 git -C "$WS32/curaos" update-index --add --cacheinfo "160000,$PIN,backend/packages/pkg-é" || exit 1
 mkdir -p "$WS32/ai/curaos/backend/packages/pkg-é"
 out="$(run "$WS32")"
-if printf '%s' "$out" | grep -q 'EXIT=0' \
-  && ! printf '%s' "$out" | grep -q 'DRIFT:'; then
+if grep -q 'EXIT=0' <<<"$out" \
+  && ! grep -q 'DRIFT:' <<<"$out"; then
   ok "non-ASCII tracked linked gitlink is mirrored without a .gitmodules entry"
 else
   nok "non-ASCII tracked linked gitlink must not be filtered out" "$out"
 fi
 rmdir "$WS32/ai/curaos/backend/packages/pkg-é" || exit 1
 out="$(run "$WS32")"
-if ! printf '%s' "$out" | grep -q 'EXIT=0' \
-  && printf '%s' "$out" | grep -q 'DRIFT:.*pkg-é'; then
+if ! grep -q 'EXIT=0' <<<"$out" \
+  && grep -q 'DRIFT:.*pkg-é' <<<"$out"; then
   ok "missing non-ASCII linked gitlink mirror fails closed"
 else
   nok "missing non-ASCII linked gitlink mirror must fail" "$out"
@@ -654,8 +654,8 @@ if git -C "$WS32/curaos" ls-files --stage >/dev/null 2>&1; then
   exit 1
 fi
 out="$(run "$WS32")"
-if ! printf '%s' "$out" | grep -q 'EXIT=0' \
-  && printf '%s' "$out" | grep -q 'DRIFT:.*pkg-linked'; then
+if ! grep -q 'EXIT=0' <<<"$out" \
+  && grep -q 'DRIFT:.*pkg-linked' <<<"$out"; then
   ok "unreadable index keeps a linked checkout visible and fails closed"
 else
   nok "unreadable index must not hide a linked checkout" "$out"

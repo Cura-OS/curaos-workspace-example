@@ -21,8 +21,8 @@ run_msg() {
 
 # 1) acceptance: plain non-conventional subject is rejected
 out="$(run_msg 'bad message')"
-if printf '%s' "$out" | grep -q 'EXIT=1' \
-  && printf '%s' "$out" | grep -q 'not Conventional Commits'; then
+if grep -q 'EXIT=1' <<<"$out" \
+  && grep -q 'not Conventional Commits' <<<"$out"; then
   ok "'bad message' exits 1"
 else
   nok "bad message" "$out"
@@ -30,7 +30,7 @@ fi
 
 # 2) acceptance: valid conventional subject passes
 out="$(run_msg 'fix(scope): valid subject')"
-if printf '%s' "$out" | grep -q 'EXIT=0'; then
+if grep -q 'EXIT=0' <<<"$out"; then
   ok "'fix(scope): valid subject' passes"
 else
   nok "valid conventional subject" "$out"
@@ -38,7 +38,7 @@ fi
 
 # 3) scopeless + breaking-change marker forms pass
 out="$(run_msg 'feat!: breaking change summary')"
-if printf '%s' "$out" | grep -q 'EXIT=0'; then
+if grep -q 'EXIT=0' <<<"$out"; then
   ok "scopeless feat! passes"
 else
   nok "scopeless feat!" "$out"
@@ -46,7 +46,7 @@ fi
 
 # 4) unknown type is rejected
 out="$(run_msg 'feature(scope): wrong type word')"
-if printf '%s' "$out" | grep -q 'EXIT=1'; then
+if grep -q 'EXIT=1' <<<"$out"; then
   ok "unknown type 'feature' exits 1"
 else
   nok "unknown type" "$out"
@@ -56,8 +56,8 @@ fi
 out="$(run_msg 'fix(scope): valid subject
 
 Co-authored-by: Some Agent <agent@example.invalid>')"
-if printf '%s' "$out" | grep -q 'EXIT=1' \
-  && printf '%s' "$out" | grep -qi 'banned AI/tool attribution'; then
+if grep -q 'EXIT=1' <<<"$out" \
+  && grep -qi 'banned AI/tool attribution' <<<"$out"; then
   ok "Co-authored-by trailer exits 1"
 else
   nok "Co-authored-by trailer" "$out"
@@ -69,8 +69,8 @@ for trailer in 'Generated-by: tool' 'AI-assisted-by: tool' 'Agent-ID: x1' \
   out="$(run_msg "chore(scope): subject
 
 $trailer")"
-  if printf '%s' "$out" | grep -q 'EXIT=1' \
-    && printf '%s' "$out" | grep -qi 'banned AI/tool attribution'; then
+  if grep -q 'EXIT=1' <<<"$out" \
+    && grep -qi 'banned AI/tool attribution' <<<"$out"; then
     ok "trailer '$trailer' exits 1"
   else
     nok "trailer $trailer" "$out"
@@ -86,7 +86,7 @@ printf '%s\n' \
   'Co-authored-by: below scissors, not part of the message' \
   > "$TMP/msg"
 out="$(bash "$SCRIPT" "$TMP/msg" 2>&1; printf 'EXIT=%s\n' "$?")"
-if printf '%s' "$out" | grep -q 'EXIT=0'; then
+if grep -q 'EXIT=0' <<<"$out"; then
   ok "comments and scissors section are ignored"
 else
   nok "comments/scissors" "$out"
@@ -96,7 +96,7 @@ fi
 for subj in "Merge branch 'feat/x' into main" 'Revert "fix(scope): subject"' \
   'fixup! fix(scope): subject'; do
   out="$(run_msg "$subj")"
-  if printf '%s' "$out" | grep -q 'EXIT=0'; then
+  if grep -q 'EXIT=0' <<<"$out"; then
     ok "porcelain subject passes: $subj"
   else
     nok "porcelain subject" "$out"
@@ -105,22 +105,22 @@ done
 
 # 9) fail closed: missing arg + unreadable file + empty message
 out="$(bash "$SCRIPT" 2>&1; printf 'EXIT=%s\n' "$?")"
-if printf '%s' "$out" | grep -q 'EXIT=1' \
-  && printf '%s' "$out" | grep -q 'failing closed'; then
+if grep -q 'EXIT=1' <<<"$out" \
+  && grep -q 'failing closed' <<<"$out"; then
   ok "missing message-file arg fails closed"
 else
   nok "missing arg" "$out"
 fi
 out="$(bash "$SCRIPT" "$TMP/does-not-exist" 2>&1; printf 'EXIT=%s\n' "$?")"
-if printf '%s' "$out" | grep -q 'EXIT=1'; then
+if grep -q 'EXIT=1' <<<"$out"; then
   ok "unreadable message file fails closed"
 else
   nok "unreadable file" "$out"
 fi
 out="$(run_msg '# only comments
 ')"
-if printf '%s' "$out" | grep -q 'EXIT=1' \
-  && printf '%s' "$out" | grep -q 'empty commit message'; then
+if grep -q 'EXIT=1' <<<"$out" \
+  && grep -q 'empty commit message' <<<"$out"; then
   ok "empty message fails closed"
 else
   nok "empty message" "$out"
