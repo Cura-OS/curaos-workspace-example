@@ -91,7 +91,7 @@ pinned_curaos_skeleton() {
   # the pipeline below because a `return` in a piped while-loop runs in a subshell and
   # cannot fail the function: an unreadable registry has to refuse here, not silently
   # leave an empty file and report every submodule as drift.
-  if printf '%s\n' "$listing" | /usr/bin/grep -qx 'blob \.gitmodules'; then
+  if /usr/bin/grep -qx 'blob \.gitmodules' <<<"$listing"; then
     /usr/bin/git --git-dir="$gitdir" cat-file blob "$pin:.gitmodules" > "$out/.gitmodules" 2>/dev/null || return 1
   fi
   # The only other files this gate reads on the code side: the three agent-doc names the
@@ -158,7 +158,7 @@ fi
 is_submodule() {
   local subpath="$1"
   [ -e "$REAL/$subpath/.git" ] && return 0
-  printf '%s\n' "$SUBMODULE_PATHS" | /usr/bin/grep -Fxq "$subpath"
+  /usr/bin/grep -Fxq "$subpath" <<<"$SUBMODULE_PATHS"
 }
 
 # Direct child dirs (basename only), hidden dirs skipped, gitignored dirs
@@ -228,7 +228,7 @@ real_kids_of() {
     childpath="${subpath:+$subpath/}$kid"
     # Declared paths and tracked gitlinks are module leaves, not parked lanes.
     # A failed index lookup proves nothing, so the child stays visible.
-    if ! printf '%s\n' "$SUBMODULE_PATHS" | /usr/bin/grep -Fxq "$childpath" \
+    if ! /usr/bin/grep -Fxq "$childpath" <<<"$SUBMODULE_PATHS" \
       && is_registered_linked_worktree "$REAL/$childpath" \
       && staged="$(
         set -o pipefail
